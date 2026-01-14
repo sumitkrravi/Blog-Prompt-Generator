@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Blog Prompt Generator</title>
+    <!-- MDB CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3b71ca;
+            --secondary-color: #9fa6b2;
+            --success-color: #14a44d;
+            --dark-color: #332d2d;
+            --light-color: #fbfbfb;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-color), #2c5282);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 3px rgba(59, 113, 202, 0.25);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2c5282;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 113, 202, 0.3);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            border: none;
+        }
+        
+        .prompt-output {
+            background-color: #f8f9fa;
+            border-left: 5px solid var(--primary-color);
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(59, 113, 202, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+        
+        .feature-icon {
+            font-size: 24px;
+            color: var(--primary-color);
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background-color: #e0e0e0;
+            z-index: 1;
+        }
+        
+        .step {
+            text-align: center;
+            z-index: 2;
+            background-color: #f8f9fa;
+            padding: 0 10px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+        
+        .step.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .step p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .step.active p {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .char-count {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .char-count.warning {
+            color: #f39c12;
+        }
+        
+        .char-count.error {
+            color: #e74c3c;
+        }
+        
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 1.5rem 0;
+            margin-top: 3rem;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        @media (max-width: 768px) {
+            .step-indicator::before {
+                left: 5%;
+                right: 5%;
+            }
+            
+            .step p {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="fw-bold"><i class="fas fa-magic me-3"></i>SEO Blog Prompt Generator</h1>
+                    <p class="lead mb-0">Create perfect AI prompts for high-quality, SEO-optimized blog articles in seconds</p>
+                </div>
+                <div class="col-md-4 text-end d-none d-md-block">
+                    <i class="fas fa-feather-alt fa-4x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Steps Indicator -->
+        <div class="step-indicator">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <p>Enter Details</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <p>Generate Prompt</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <p>Copy & Use</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Input Form -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-white py-3">
+                        <h4 class="mb-0"><i class="fas fa-edit text-primary me-2"></i>Enter Your Blog Details</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="promptForm">
+                            <!-- Blog Topic -->
+                            <div class="form-outline mb-4">
+                                <label class="form-label fw-bold" for="blogTopic">Blog Topic</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="blogTopic" 
+                                    rows="3" 
+                                    placeholder="E.g., How to Start a Vegetable Garden for Beginners"
+                                    required></textarea>
+                                <div class="form-text">Enter the main topic of your blog article</div>
+                                <div class="char-count mt-1" id="topicCharCount">0/200 characters</div>
+                            </div>
+                            
+                            <!-- Focus Keyword -->
+                            <div class="form-outline mb-4">
+                                <label class="form-label fw-bold" for="focusKeyword">Primary Focus Keyword</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    id="focusKeyword" 
+                                    placeholder="E.g., vegetable gardening for beginners"
+                                    required>
+                                <div class="form-text">The main keyword you want to rank for</div>
+                                <div class="char-count mt-1" id="keywordCharCount">0/50 characters</div>
+                            </div>
+                            
+                            <!-- Optional Fields -->
+                            <div class="mb-4">
+                                <h5 class="fw-bold mb-3">Optional Settings</h5>
+                                
+                                <!-- Word Count -->
+                                <div class="form-outline mb-3">
+                                    <label class="form-label" for="wordCount">Minimum Word Count</label>
+                                    <select class="form-select" id="wordCount">
+                                        <option value="1500" selected>1500 words (Standard)</option>
+                                        <option value="2000">2000 words (Detailed)</option>
+                                        <option value="1000">1000 words (Concise)</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Include Table -->
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="includeTable" checked>
+                                    <label class="form-check-label" for="includeTable">Include comparison table if relevant</label>
+                                </div>
+                                
+                                <!-- Include Image Prompts -->
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="includeImagePrompts" checked>
+                                    <label class="form-check-label" for="includeImagePrompts">Include image prompts</label>
+                                </div>
+                            </div>
+                            
+                            <!-- Generate Button -->
+                            <button type="submit" class="btn btn-primary btn-block w-100">
+                                <i class="fas fa-bolt me-2"></i>Generate SEO Prompt
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Output Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="fas fa-file-alt text-success me-2"></i>Generated Prompt</h4>
+                        <button class="btn btn-sm btn-success" id="copyBtn" disabled>
+                            <i class="fas fa-copy me-1"></i>Copy
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="prompt-output p-3 rounded" id="promptOutput">
+                            <p class="text-center text-muted my-5">
+                                Your generated SEO blog prompt will appear here.<br>
+                                Fill in the form and click "Generate SEO Prompt".
+                            </p>
+                        </div>
+                        
+                        <!-- Features -->
+                        <div class="mt-4">
+                            <h5 class="fw-bold mb-3">What's Included:</h5>
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="icon-box">
+                                        <i class="fas fa-search feature-icon"></i>
+                                    </div>
+                                    <p class="small fw-bold mb-0">SEO Optimized</p>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="icon-box">
+                                        <i class="fas fa-child feature-icon"></i>
+                                    </div>
+                                    <p class="small fw-bold mb-0">Simple Language</p>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="icon-box">
+                                        <i class="fas fa-list-ol feature-icon"></i>
+                                    </div>
+                                    <p class="small fw-bold mb-0">Structured Format</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title fw-bold mb-3"><i class="fas fa-info-circle text-primary me-2"></i>How to Use This Prompt</h4>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <span class="badge bg-primary rounded-circle p-2 me-3">1</span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="fw-bold">Enter Details</h6>
+                                        <p class="small mb-0">Fill in your blog topic and focus keyword in the form.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <span class="badge bg-primary rounded-circle p-2 me-3">2</span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="fw-bold">Generate & Copy</h6>
+                                        <p class="small mb-0">Click "Generate SEO Prompt" and copy the result.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <span class="badge bg-primary rounded-circle p-2 me-3">3</span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="fw-bold">Use with AI</h6>
+                                        <p class="small mb-0">Paste the prompt into ChatGPT, Claude, or other AI tools.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer text-center">
+        <div class="container">
+            <p class="mb-2">SEO Blog Prompt Generator Tool &copy; 2023</p>
+            <p class="small mb-0">Create high-quality, human-like, SEO-optimized blog articles with AI assistance</p>
+        </div>
+    </footer>
+
+    <!-- MDB JS -->
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // DOM Elements
+        const promptForm = document.getElementById('promptForm');
+        const blogTopic = document.getElementById('blogTopic');
+        const focusKeyword = document.getElementById('focusKeyword');
+        const wordCount = document.getElementById('wordCount');
+        const includeTable = document.getElementById('includeTable');
+        const includeImagePrompts = document.getElementById('includeImagePrompts');
+        const promptOutput = document.getElementById('promptOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const topicCharCount = document.getElementById('topicCharCount');
+        const keywordCharCount = document.getElementById('keywordCharCount');
+        const steps = document.querySelectorAll('.step');
+        
+        // Character counter for blog topic
+        blogTopic.addEventListener('input', function() {
+            const length = blogTopic.value.length;
+            topicCharCount.textContent = `${length}/200 characters`;
+            
+            if (length > 180) {
+                topicCharCount.classList.add('warning');
+                topicCharCount.classList.remove('error');
+            } else if (length > 200) {
+                topicCharCount.classList.remove('warning');
+                topicCharCount.classList.add('error');
+            } else {
+                topicCharCount.classList.remove('warning', 'error');
+            }
+        });
+        
+        // Character counter for focus keyword
+        focusKeyword.addEventListener('input', function() {
+            const length = focusKeyword.value.length;
+            keywordCharCount.textContent = `${length}/50 characters`;
+            
+            if (length > 40) {
+                keywordCharCount.classList.add('warning');
+                keywordCharCount.classList.remove('error');
+            } else if (length > 50) {
+                keywordCharCount.classList.remove('warning');
+                keywordCharCount.classList.add('error');
+            } else {
+                keywordCharCount.classList.remove('warning', 'error');
+            }
+        });
+        
+        // Generate prompt when form is submitted
+        promptForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Update steps indicator
+            steps[0].classList.remove('active');
+            steps[1].classList.add('active');
+            steps[2].classList.remove('active');
+            
+            // Get form values
+            const topic = blogTopic.value.trim();
+            const keyword = focusKeyword.value.trim();
+            const minWords = wordCount.value;
+            const addTable = includeTable.checked;
+            const addImages = includeImagePrompts.checked;
+            
+            // Generate the prompt
+            const prompt = generatePrompt(topic, keyword, minWords, addTable, addImages);
+            
+            // Display the prompt
+            promptOutput.innerHTML = `<code>${prompt}</code>`;
+            
+            // Enable copy button
+            copyBtn.disabled = false;
+            copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i>Copy';
+            
+            // Scroll to output
+            promptOutput.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        
+        // Copy prompt to clipboard
+        copyBtn.addEventListener('click', function() {
+            // Update steps indicator
+            steps[1].classList.remove('active');
+            steps[2].classList.add('active');
+            
+            // Get the prompt text
+            const promptText = promptOutput.querySelector('code').textContent;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(promptText)
+                .then(() => {
+                    // Show success message
+                    copyBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                    copyBtn.classList.remove('btn-success');
+                    copyBtn.classList.add('btn-primary');
+                    
+                    // Reset button after 2 seconds
+                    setTimeout(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i>Copy';
+                        copyBtn.classList.remove('btn-primary');
+                        copyBtn.classList.add('btn-success');
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('Failed to copy: ', err);
+                    copyBtn.innerHTML = '<i class="fas fa-times me-1"></i>Failed';
+                    
+                    // Reset button after 2 seconds
+                    setTimeout(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i>Copy';
+                    }, 2000);
+                });
+        });
+        
+        // Function to generate the prompt
+        function generatePrompt(topic, keyword, minWords, addTable, addImages) {
+            return `Write a high-quality, human-like, SEO-optimized blog article on the topic:
+“${topic}”
+
+Primary Focus Keyword:
+
+${keyword}
+
+Important Writing Rules
+
+Use simple English that even a 6-year-old child can understand.
+
+Maintain a natural, conversational, human tone without AI-type patterns.
+
+Use short sentences, easy words, and beginner-friendly explanations.
+
+The blog must be at least ${minWords} words (${minWords}+ words minimum).
+
+Use a clean structure with:
+
+paragraphs
+
+bullet points
+
+${addTable ? 'tables\n' : ''}${addImages ? 'optional image prompts' : ''}
+
+Avoid repetitive wording and keyword stuffing.
+
+🔍 SEO Requirements
+
+The exact focus keyword must appear in:
+
+Introduction
+
+At least 5 H2/H3 headings
+
+Conclusion
+
+Use the keyword naturally, without forcing it.
+
+🧩 Blog Structure
+
+Follow this structure exactly:
+
+1. Introduction
+
+Include focus keyword
+
+Explain the topic in simple words
+
+Make it friendly and engaging for beginners
+
+2. Main Content Sections (H2/H3)
+
+Break the blog into meaningful sections depending on the topic.
+
+If the topic says “10 Tips”, “8 Differences”, “15 Strategies”, etc. →
+Create sections for each point/tip/difference.
+
+Each section must have:
+
+A simple explanation
+
+Bullet points
+
+Real-world examples
+
+${addImages ? 'Optional image prompt' : ''}
+
+${addTable ? '3. Comparison Table (If relevant)\n\nInclude a clean table with useful columns, such as:\n\nFeature\n\nBenefit\n\nExample\n\nUse Case\n\nDifference\n\n(Columns depend on the topic.)\n\n4.' : '3.'} Practical How-To Steps (H2)
+
+Add a simple step-by-step guide (5–10 steps).
+
+${addTable ? '5' : '4'}. Common Mistakes to Avoid (H2)
+
+Include 5–7 simple bullet points.
+
+${addTable ? '6' : '5'}. Bonus Tips Section (Optional)
+
+Add extra tips for deeper value.
+
+${addTable ? '7' : '6'}. Conclusion (H2)
+
+Include the focus keyword
+
+Summarize the main ideas
+
+End with a positive, motivational message
+
+Keep English simple and friendly
+
+📝 Style Guide
+
+Use very simple English
+
+Avoid technical jargon unless explained
+
+No robotic or AI tone
+
+Use practical examples
+
+Keep paragraphs short
+
+Add ${addTable ? 'tables, ' : ''}lists, examples${addImages ? ', and image prompts' : ''} where helpful
+
+Make the blog smooth, original, and human-like`;
+        }
+        
+        // Initialize with example data
+        window.addEventListener('DOMContentLoaded', function() {
+            blogTopic.value = "How to Start a Vegetable Garden for Beginners";
+            focusKeyword.value = "vegetable gardening for beginners";
+            
+            // Trigger input events to update character counters
+            blogTopic.dispatchEvent(new Event('input'));
+            focusKeyword.dispatchEvent(new Event('input'));
+        });
+    </script>
+</body>
+</html>
